@@ -1,58 +1,125 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 [ApiController]
 [Route("api/[controller]")]
 public class ProjectsController : ControllerBase
 {
-    List<Project> projects = new List<Project>
+    private readonly AppDbContext _context;
+    public ProjectsController(AppDbContext context)
     {
-        new Project
-        {
-            Id = 1,
-            Name = "E-commerce Platform",
-            Description = "Build a complete e-commerce application with product management, shopping cart, authentication, and checkout.",
-            Status = ProjectStatus.Active,
-            Progress = 75,
-            StartDate = DateTime.Now.AddDays(-10),
-            OwnerId = 1
-        },
-        new Project
-        {
-            Id = 2,
-            Name = "TaskFlow Dashboard",
-            Description = "Create a task management dashboard for tracking projects, tasks, team members, and deadlines.",
-            Status = ProjectStatus.Active,
-            Progress = 50,
-            StartDate = DateTime.Now.AddDays(-20),
-            OwnerId = 1
-        },
-		new Project 
-		{
-			Id = 3,
-			Name = "Portfolio Website",
-            Description = "Build a responsive portfolio website to showcase projects and professional experience.",
-            Status = ProjectStatus.Active,
-            Progress = 20,
-            StartDate = DateTime.Now.AddDays(-15),
-            OwnerId = 1			
-		}
-    };
+        _context = context;
+    }
 
     [HttpGet]
-    public IActionResult GetProjects()
+    public async Task<ActionResult<List<ProjectDTO>>> GetProjects()
     {
+        var projects = await _context.Projects
+            .AsNoTracking()
+            .Select(p => new ProjectDTO
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Description = p.Description,
+                Status = p.Status,
+                StartDate = p.StartDate,
+                OwnerId = p.OwnerId,
+
+                Progress = p.Tasks.Count() == 0
+                    ? 0
+                    : (int)((double)p.Tasks.Count(t => t.Status == TaskStatus.Done)
+                        / p.Tasks.Count() * 100)
+            })
+            .ToListAsync();
+
         return Ok(projects);
     }
 
     [HttpGet("{id}")]
-    public ActionResult<ProjectDTO> GetProjectById(int id)
+    public async Task<ActionResult<ProjectDTO>> GetProjectById(int id)
     {
-        var project = projects.FirstOrDefault(p => p.Id == id);
+        var project = await _context.Projects
+            .AsNoTracking()
+            .Select(p => new ProjectDTO
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Description = p.Description,
+                Status = p.Status,
+                StartDate = p.StartDate,
+                OwnerId = p.OwnerId,
 
-        if(project == null)
-        {
+                Progress = p.Tasks.Count() == 0
+                    ? 0
+                    : (int)((double)p.Tasks.Count(t => t.Status == TaskStatus.Done)
+                        / p.Tasks.Count() * 100)
+            })
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (project == null)
             return NotFound();
-        }
 
         return Ok(project);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<ProjectDTO>> CreateProject(CreateProjectDto projectDto)
+    {
+        var project = new Project
+        {
+            Name = projectDto.Name,
+            Description = projectDto.Description,
+            Status = projectDto.Status,
+            StartDate = projectDto.StartDate,
+            OwnerId = 1
+        };
+
+        _context.Projects.Add(project);
+        await _context.SaveChangesAsync();
+
+        var projectDTO = new ProjectDTO
+        {
+            Id = project.Id,
+            Name = project.Name,
+            Description = project.Description,
+            Status = project.Status,
+            Progress = 0,
+            StartDate = project.StartDate,
+            OwnerId = project.OwnerId
+        };
+
+        return CreatedAtAction(
+            "GetProjectById",
+            new { id = project.Id },
+            projectDTO
+        );
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateProjectById(int id, UpdateProjectDto updateProjectDto)
+    {
+        var project = await _context.Projects.FirstOrDefaultAsync(p => p.Id == id);
+
+        if(project == null) return NotFound();
+
+        project.Name = updateProjectDto.Name;
+        project.Description = updateProjectDto.Description;
+        project.StartDate = updateProjectDto.StartDate;
+        project.Status = updateProjectDto.Status;
+
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteProjectById(int id)
+    {
+        var project = await _context.Projects.FirstOrDefaultAsync(p => p.Id == id);
+
+        if(project == null) return NotFound();
+
+        _context.Remove(project);
+        await _context.SaveChangesAsync();
+
+        return NoContent();
     }
 }

@@ -8,7 +8,6 @@ public class Project
     [Required, MaxLength(500)]
     public string Description {get; set;}
     public ProjectStatus Status {get; set;}
-    public int Progress {get; set;}
     public DateTime StartDate {get; set;}
     public int OwnerId {get; set;}
     public User Owner {get; set;}
