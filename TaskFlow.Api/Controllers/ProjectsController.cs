@@ -64,12 +64,15 @@ public class ProjectsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ProjectDTO>> CreateProject(CreateProjectDto projectDto)
     {
+        if (!Enum.IsDefined(typeof(ProjectStatus), projectDto.Status.Value))
+            return BadRequest("Invalid project status.");
+
         var project = new Project
         {
             Name = projectDto.Name,
             Description = projectDto.Description,
-            Status = projectDto.Status,
-            StartDate = projectDto.StartDate,
+            Status = projectDto.Status.Value,
+            StartDate = projectDto.StartDate.Value,
             OwnerId = 1
         };
 
@@ -88,7 +91,7 @@ public class ProjectsController : ControllerBase
         };
 
         return CreatedAtAction(
-            "GetProjectById",
+            nameof(GetProjectById),
             new { id = project.Id },
             projectDTO
         );
@@ -101,10 +104,13 @@ public class ProjectsController : ControllerBase
 
         if(project == null) return NotFound();
 
+        if (!Enum.IsDefined(typeof(ProjectStatus), updateProjectDto.Status.Value))
+            return BadRequest("Invalid project status.");
+            
         project.Name = updateProjectDto.Name;
         project.Description = updateProjectDto.Description;
-        project.StartDate = updateProjectDto.StartDate;
-        project.Status = updateProjectDto.Status;
+        project.StartDate = updateProjectDto.StartDate.Value;
+        project.Status = updateProjectDto.Status.Value;
 
         await _context.SaveChangesAsync();
         return NoContent();

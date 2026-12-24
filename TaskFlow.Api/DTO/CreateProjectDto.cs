@@ -1,7 +1,13 @@
+using System.ComponentModel.DataAnnotations;
+
 public class CreateProjectDto
 {
+    [Required, MaxLength(100)]
     public string Name {get; set;}
+    [Required, MaxLength(500)]
     public string Description {get; set;}
-    public ProjectStatus Status {get; set;}
-    public DateTime StartDate {get; set;}
+    [Required]
+    public ProjectStatus? Status {get; set;}
+    [Required]
+    public DateOnly? StartDate {get; set;}
 }

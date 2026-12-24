@@ -9,7 +9,7 @@ public class Notification
     public int ActorId {get; set;}
     public int TaskId {get; set;}
     public bool Read {get; set;}
-    public DateTime CreatedAt {get; set;}
+    public DateOnly CreatedAt {get; set;}
     public User Recipient {get; set;}
     public User Actor {get; set;}
     public TaskItem Task {get; set;}

@@ -11,7 +11,7 @@ public class TaskItem
     public int AssigneeId {get; set;}
     public TaskStatus Status {get; set;}
     public TaskPriority Priority {get; set;}
-    public DateTime DueDate {get; set;}
+    public DateOnly DueDate {get; set;}
     public Project Project {get; set;}
     public User Assignee {get; set;}
     public ICollection<Notification> Notifications {get; set;}

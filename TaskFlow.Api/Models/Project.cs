@@ -8,7 +8,7 @@ public class Project
     [Required, MaxLength(500)]
     public string Description {get; set;}
     public ProjectStatus Status {get; set;}
-    public DateTime StartDate {get; set;}
+    public DateOnly StartDate {get; set;}
     public int OwnerId {get; set;}
     public User Owner {get; set;}
     public ICollection<ProjectMember> ProjectMembers {get; set;}

@@ -5,6 +5,6 @@ public class ProjectDTO
     public string Description {get; set;}
     public ProjectStatus Status {get; set;}
     public int Progress {get; set;}
-    public DateTime StartDate {get; set;}
+    public DateOnly StartDate {get; set;}
     public int OwnerId {get; set;}
 }
