@@ -8,7 +8,7 @@ public class User
     [Required, EmailAddress, MaxLength(100)]
     public string Email {get; set;}
     [Required, MinLength(6)]
-    public string Password {get; set;}
+    public string PasswordHash {get; set;}
     [Required, MaxLength(50)]
     public string Role {get; set;}
     public string Initials {get; set;}
