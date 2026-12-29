@@ -1,6 +1,10 @@
+using System.Reflection;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class ProjectsController : ControllerBase
 {
@@ -67,13 +71,14 @@ public class ProjectsController : ControllerBase
         if (!Enum.IsDefined(typeof(ProjectStatus), projectDto.Status.Value))
             return BadRequest("Invalid project status.");
 
+        bool result = int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int ownerId);
         var project = new Project
         {
             Name = projectDto.Name,
             Description = projectDto.Description,
             Status = projectDto.Status.Value,
             StartDate = projectDto.StartDate.Value,
-            OwnerId = 1
+            OwnerId = result? ownerId : 1
         };
 
         _context.Projects.Add(project);
@@ -106,7 +111,7 @@ public class ProjectsController : ControllerBase
 
         if (!Enum.IsDefined(typeof(ProjectStatus), updateProjectDto.Status.Value))
             return BadRequest("Invalid project status.");
-            
+
         project.Name = updateProjectDto.Name;
         project.Description = updateProjectDto.Description;
         project.StartDate = updateProjectDto.StartDate.Value;

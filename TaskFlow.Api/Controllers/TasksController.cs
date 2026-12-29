@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 
 public class TasksController : ControllerBase

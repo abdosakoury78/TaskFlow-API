@@ -1,7 +1,10 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class UsersController : ControllerBase
 {
@@ -47,11 +50,21 @@ public class UsersController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateUserById(int id, UpdateUserDto updateUserDto)
+    public async Task<IActionResult> UpdateUserById(
+        int id, UpdateUserDto updateUserDto)
     {
+        var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (!int.TryParse(currentUserId, out int authenticatedUserId))
+            return Unauthorized();
+
+        if (authenticatedUserId != id)
+            return Forbid();
+
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
 
-        if(user == null) return NotFound();
+        if (user == null)
+            return NotFound();
 
         var emailExists = await _context.Users
             .AnyAsync(u => u.Email == updateUserDto.Email && u.Id != id);
