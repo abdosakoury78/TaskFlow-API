@@ -4,7 +4,7 @@ public enum TaskStatus
 {
     [JsonStringEnumMemberName("todo")]
     Todo,
-    [JsonStringEnumMemberName("in-progress")]
+    [JsonStringEnumMemberName("inProgress")]
     InProgress,
     [JsonStringEnumMemberName("done")]
     Done
